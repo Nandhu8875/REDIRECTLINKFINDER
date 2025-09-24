@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blocked Website</title>
+    <style>
+        body { font-family: Arial; text-align: center; background: #f8d7da; color: #721c24; padding: 50px; }
+        h1 { font-size: 2em; }
+        p { font-size: 18px; }
+    </style>
+</head>
+<body>
+    <h1>⚠ Access Blocked</h1>
+    <p id="reason"></p>
+    <p id="message"></p>
+    <p>Enter password to proceed:</p>
+    <input type="password" id="password">
+    <button id="unlock">Unlock</button>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const reason = params.get('reason') || "Suspicious or unsafe content";
+        document.getElementById('reason').textContent = `Blocked due to: ${reason}`;
+
+        let msg = "";
+        if (reason.match(/adult|porn|xxx|18\+/i)) {
+            msg = "This site may contain adult (18+) content.\nஇந்த இணையதளம் பெரியவர் (18+) உள்ளடக்கத்தை கொண்டிருக்கலாம்.";
+        } else if (reason.match(/rummy|gambling|casino/i)) {
+            msg = "This site may lead to gambling or rummy-related content.\nஇந்த இணையதளம் சூதாட்டம் அல்லது ரம்மி தொடர்பான உள்ளடக்கத்தை கொண்டிருக்கலாம்.";
+        } else if (reason.match(/mutualfund|mfscam|investment-scam/i)) {
+            msg = "This may be a fake mutual fund or investment scam.\nஇது போலி மியூச்சுவல் ஃபண்ட் அல்லது முதலீட்டு மோசடி இருக்கலாம்.";
+        } else if (reason.match(/login|verify|bank|auth/i)) {
+            msg = "This site may be a phishing or login-stealing website.\nஇந்த இணையதளம் உங்கள் உள்நுழைவு தகவலை திருடும் பிஷிங் தளம் இருக்கலாம்.";
+        } else {
+            msg = "Suspicious or unsafe link detected.\nசந்தேகமான அல்லது பாதுகாப்பற்ற இணைப்பு கண்டறியப்பட்டது.";
+        }
+        document.getElementById('message').textContent = msg;
+
+        document.getElementById('unlock').addEventListener('click', () => {
+            const pwd = document.getElementById('password').value;
+            chrome.runtime.sendMessage({ action: 'checkPassword', password: pwd }, (response) => {
+                if (response && response.success) {
+                    // Try to go back to the original URL using referrer
+                    if (document.referrer) {
+                        window.location.href = document.referrer;
+                    } else {
+                        alert("Original URL not found. Please re-enter it manually.");
+                    }
+                } else {
+                    alert("Wrong password! / தவறான கடவுச்சொல்!");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
